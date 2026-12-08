@@ -14,8 +14,8 @@ from game import PoliceVsThiefGame
 st.set_page_config(
     page_title="Smart City Navigator",
     page_icon="🗺️",
-    layout="wide"
-    initial_sidebar_state="collapsed"
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
 
