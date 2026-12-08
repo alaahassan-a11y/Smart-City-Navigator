@@ -7,7 +7,6 @@ DEFAULT_EXITS: List[str] = ["المنتزه", "أبيس", "قلعة قايتبا
 
 
 class PoliceVsThiefGame:
-    """إدارة مطاردة الشرطة واللص: حركة واحدة لكل دور بالتبادل وشروط فوز واضحة."""
 
     def __init__(
         self,
@@ -29,7 +28,6 @@ class PoliceVsThiefGame:
         self._check_win_condition()
 
     def _check_win_condition(self) -> Optional[str]:
-        """فحص شرط الفوز فوراً بعد أي حركة."""
         if self.police_pos == self.thief_pos:
             self.winner = "POLICE_WIN"
         elif self.thief_pos in self.exits:
@@ -44,7 +42,6 @@ class PoliceVsThiefGame:
         police_pos: str = "سيدي جابر",
         is_thief_turn: bool = True,
     ) -> None:
-        """إعادة ضبط اللعبة وحالة الفوز."""
         if thief_pos in LOCATIONS:
             self.thief_pos = thief_pos
         if police_pos in LOCATIONS:
@@ -56,7 +53,6 @@ class PoliceVsThiefGame:
         self._check_win_condition()
 
     def is_game_over(self) -> Optional[str]:
-        """إرجاع 'POLICE_WIN' أو 'THIEF_WIN' إذا انتهت اللعبة، وإلا None."""
         return self._check_win_condition()
 
     def get_legal_adjacent_moves(
@@ -64,7 +60,6 @@ class PoliceVsThiefGame:
         graph: Dict[str, List[Tuple[str, float, bool]]],
         for_thief: Optional[bool] = None,
     ) -> List[str]:
-        """إرجاع العقد المجاورة المفتوحة فقط (حركة واحدة في الدور)."""
         turn = self.is_thief_turn if for_thief is None else for_thief
         current_node = self.thief_pos if turn else self.police_pos
         open_nbrs = get_open_neighbors(graph, current_node)
@@ -75,10 +70,6 @@ class PoliceVsThiefGame:
         next_node: str,
         graph: Dict[str, List[Tuple[str, float, bool]]],
     ) -> bool:
-        """
-        تحريك اللاعب صاحب الدور الحالي عقدة واحدة فقط وتبديل الدور للطرف الآخر،
-        مع التحقق الفوري من شروط الفوز.
-        """
         if self.is_game_over() is not None:
             return False
 
@@ -98,7 +89,6 @@ class PoliceVsThiefGame:
             step_km = compute_path_cost(graph, [prev, next_node])
             self.history.append(f"Turn {self.turn_count} [Police]: {prev} -> {next_node} ({step_km} km)")
 
-        # فحص الفوز فور انتهاء الحركة الحالية
         if self._check_win_condition() is None:
             self.is_thief_turn = not self.is_thief_turn
 
@@ -110,17 +100,14 @@ class PoliceVsThiefGame:
         src: str,
         dst: str,
     ) -> float:
-        """حساب أقصر مسافة طرق فعلية بالكيلومتر بين نقطتين عبر UCS."""
+
         if src == dst:
             return 0.0
         res = ucs(graph, src, dst)
         return res["cost"] if res["path"] else float("inf")
 
     def step_minimax_turn(self, depth: int = 3) -> Dict:
-        """
-        حساب أفضل حركة للطرف صاحب الدور الحالي باستخدام Minimax + Alpha-Beta
-        وتنفيذ حركة واحدة فقط وتبديل الدور.
-        """
+   
         graph = build_graph(include_closed=False)
         current_status = self.is_game_over()
         current_eval = evaluate_state(self.thief_pos, self.police_pos, self.exits, graph)
