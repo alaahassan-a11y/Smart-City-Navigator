@@ -4,7 +4,6 @@ from algorithms import straight_line_heuristic_km
 
 
 def get_open_neighbors(graph: Dict[str, List[Tuple[str, float, bool]]], node: str) -> List[str]:
-    """إرجاع العقد المجاورة المتاحة عبر طرق مفتوحة فقط (حركة واحدة لعقدة مجاورة)."""
     return [neighbor for neighbor, _, is_open in graph.get(node, []) if is_open]
 
 
@@ -14,12 +13,6 @@ def evaluate_state(
     exits: List[str],
     graph: Dict[str, List[Tuple[str, float, bool]]],
 ) -> float:
-    """
-    دالة التقييم لحالة المطاردة من منظور اللص (Maximizer):
-    - إذا أمسكت الشرطة باللص: -1000.0
-    - إذا وصل اللص لأحد المخارج: +1000.0
-    - غير ذلك: نوازن بين بُعد اللص عن الشرطة، وقربه من أقرب مخرج، وعدد المخارج المفتوحة.
-    """
     if thief_pos == police_pos:
         return -1000.0
     if thief_pos in exits:
@@ -44,11 +37,6 @@ def _ordered_moves(
     police_pos: str,
     exits: List[str],
 ) -> List[str]:
-    """
-    ترتيب الحركات لزيادة كفاءة Alpha-Beta Pruning:
-    - اللص (Max): يجرّب أولاً الحركات الأبعد عن الشرطة والأقرب للمخارج.
-    - الشرطة (Min): تجرّب أولاً الحركات الأقرب لموقع اللص.
-    """
     if is_thief_turn:
         def thief_priority(m: str) -> float:
             d_pol = euclidean_pixel_distance(police_pos, m)
@@ -72,21 +60,15 @@ def minimax_alpha_beta(
     is_thief_turn: bool,
     stats: Optional[Dict[str, int]] = None,
 ) -> Tuple[float, Optional[str]]:
-    """
-    خوارزمية Minimax مع Alpha-Beta Pruning:
-    - تحسب فعلياً أفضل عقدة مجاورة تالية (`best_move`) للطرف صاحب الدور الحالي.
-    - تسجل عدد الحالات المقيّمة (`evaluated`) وعدد الفروع المقطوعة (`pruned`).
-    """
+   
     if stats is None:
         stats = {"evaluated": 0, "pruned": 0}
     stats["evaluated"] += 1
 
-    # حالات نهائية أو بلوغ أقصى عمق
     if thief_pos == police_pos or thief_pos in exits or depth <= 0:
         return evaluate_state(thief_pos, police_pos, exits, graph), None
 
     open_moves = get_open_neighbors(graph, thief_pos if is_thief_turn else police_pos)
-    # لا يُسمح بالثبات إلا إذا لم يكن هناك أي طريق مفتوح مجاور
     legal_moves = open_moves if open_moves else [thief_pos if is_thief_turn else police_pos]
     ordered = _ordered_moves(legal_moves, is_thief_turn, thief_pos, police_pos, exits)
 
