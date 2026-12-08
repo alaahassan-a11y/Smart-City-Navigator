@@ -6,11 +6,6 @@ from algorithms import run_all_algorithms
 from visualization import create_map
 from game import PoliceVsThiefGame
 
-
-# =====================================
-# Page Configuration
-# =====================================
-
 st.set_page_config(
     page_title="Smart City Navigator",
     page_icon="🗺️",
@@ -18,10 +13,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-
-# =====================================
-# DARK MODERN DASHBOARD THEME
-# =====================================
 
 st.html("""
 <style>
@@ -104,10 +95,6 @@ hr {
 """)
 
 
-# =====================================
-# PROFESSIONAL HEADER
-# =====================================
-
 st.html("""
 <div style="
     background: linear-gradient(120deg, #172554, #1E40AF, #0369A1);
@@ -143,9 +130,6 @@ st.html("""
 """)
 
 
-# =====================================
-# SIDEBAR
-# =====================================
 
 st.sidebar.title("🧭 SMART NAV")
 
@@ -159,9 +143,6 @@ mode = st.sidebar.radio(
 )
 
 
-# =====================================
-# ROUTE FINDER
-# =====================================
 
 if mode == "Route Finder":
 
@@ -183,7 +164,6 @@ if mode == "Route Finder":
 
     st.divider()
 
-    # Road Management
     st.subheader("🚧 Road Management")
 
     selected_road_index = st.selectbox(
@@ -218,7 +198,6 @@ if mode == "Route Finder":
 
     st.divider()
 
-    # Find Routes
     if st.button("🔍 Find Routes", type="primary"):
 
         if start == goal:
@@ -273,10 +252,6 @@ if mode == "Route Finder":
             st.pyplot(fig)
 
 
-# =====================================
-# POLICE VS THIEF
-# =====================================
-
 elif mode == "Police vs Thief":
 
     st.header("🚔 Police vs Thief")
@@ -288,13 +263,13 @@ elif mode == "Police vs Thief":
         "The Computer controls the Police 🚔."
     )
 
-    # Initialize game
+   
     if "chase_game" not in st.session_state:
         st.session_state.chase_game = PoliceVsThiefGame()
 
     game = st.session_state.chase_game
 
-    # Search depth
+  
     depth = st.slider(
         "AI Search Depth",
         min_value=1,
@@ -304,7 +279,7 @@ elif mode == "Police vs Thief":
 
     st.divider()
 
-    # Current positions
+  
     col1, col2 = st.columns(2)
 
     with col1:
@@ -317,7 +292,7 @@ elif mode == "Police vs Thief":
 
     st.divider()
 
-    # Game status
+   
     status = game.is_game_over()
 
     if status == "POLICE_WIN":
@@ -330,7 +305,7 @@ elif mode == "Police vs Thief":
 
     else:
 
-        # Human controls the thief
+        
         if game.is_thief_turn:
 
             st.subheader("🎮 Your Turn - Move the Thief")
@@ -356,7 +331,7 @@ elif mode == "Police vs Thief":
 
                 if success:
 
-                    # AI Police responds automatically
+
                     if game.is_game_over() is None:
 
                         ai_info = game.step_minimax_turn(depth=depth)
@@ -368,7 +343,7 @@ elif mode == "Police vs Thief":
                 else:
                     st.error("Invalid move!")
 
-    # AI analysis
+    
     if "last_game_info" in st.session_state:
 
         info = st.session_state.last_game_info
@@ -384,7 +359,7 @@ elif mode == "Police vs Thief":
 
     st.divider()
 
-    # Game Map
+   
     st.subheader("🗺️ Game Map")
 
     fig = create_map(
@@ -397,7 +372,7 @@ elif mode == "Police vs Thief":
 
     st.pyplot(fig)
 
-    # Game History
+   
     st.subheader("📜 Game History")
 
     if game.history:
@@ -410,7 +385,7 @@ elif mode == "Police vs Thief":
 
     st.divider()
 
-    # Reset
+   
     if st.button("🔄 Restart Game"):
 
         st.session_state.chase_game = PoliceVsThiefGame()
