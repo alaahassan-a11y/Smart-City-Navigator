@@ -6,7 +6,6 @@ from city_data import euclidean_pixel_distance
 
 
 def compute_path_cost(graph: Dict[str, List[Tuple[str, float, bool]]], path: Optional[List[str]]) -> float:
-    """حساب التكلفة الحقيقية للمسار بالكيلومتر عبر الطرق المفتوحة."""
     if not path:
         return float("inf")
     if len(path) == 1:
@@ -28,15 +27,10 @@ def compute_path_cost(graph: Dict[str, List[Tuple[str, float, bool]]], path: Opt
 
 
 def straight_line_heuristic_km(node: str, goal: str, scale_km_per_px: float = 0.015) -> float:
-    """
-    دالة استرشادية لـ A* تعتمد على المسافة المستقيمة (straight-line distance)
-    بين العقدة الحالية والهدف، مضبوطة لتكون <= المسافة الفعلية للطريق (Admissible).
-    """
     return round(euclidean_pixel_distance(node, goal) * scale_km_per_px, 3)
 
 
 def bfs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
-    """بحث بالعرض أولاً (Breadth-First Search) يدوياً."""
     start_t = time.perf_counter()
 
     if start == goal:
@@ -84,7 +78,6 @@ def bfs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) 
 
 
 def ucs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
-    """بحث بأقل تكلفة (Uniform Cost Search) يدوياً باستخدام Min-Heap."""
     start_t = time.perf_counter()
 
     pq: List[Tuple[float, str, List[str]]] = [(0.0, start, [start])]
@@ -127,7 +120,6 @@ def ucs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) 
 
 
 def astar(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
-    """بحث A* يدوياً باستخدام المسافة المستقيمة كدالة استرشادية (Heuristic)."""
     start_t = time.perf_counter()
 
     h_start = straight_line_heuristic_km(start, goal)
@@ -176,7 +168,6 @@ def _build_bidirectional_path(
     parent_forward: Dict[str, Optional[str]],
     parent_backward: Dict[str, Optional[str]],
 ) -> List[str]:
-    """دمج المسار القادم من البداية مع المسار القادم من الهدف عند نقطة الالتقاء."""
     forward_part: List[str] = []
     curr: Optional[str] = meeting_node
     while curr is not None:
@@ -194,7 +185,6 @@ def _build_bidirectional_path(
 
 
 def bidirectional_search(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
-    """بحث ثنائي الاتجاه (Bidirectional Search) يدوياً من البداية والهدف."""
     start_t = time.perf_counter()
 
     if start == goal:
@@ -261,7 +251,6 @@ def bidirectional_search(graph: Dict[str, List[Tuple[str, float, bool]]], start:
 
 
 def run_all_algorithms(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> List[Dict]:
-    """تشغيل الخوارزميات الأربعة (BFS, UCS, A*, Bidirectional) على نفس المدخلات."""
     return [
         bfs(graph, start, goal),
         ucs(graph, start, goal),
@@ -269,8 +258,6 @@ def run_all_algorithms(graph: Dict[str, List[Tuple[str, float, bool]]], start: s
         bidirectional_search(graph, start, goal),
     ]
 
-
-# --- الجزء المتقدم: Minimax with Alpha-Beta Pruning لمطاردة الشرطة واللص ---
 
 def _open_neighbors(graph: Dict[str, List[Tuple[str, float, bool]]], node: str) -> List[str]:
     """إرجاع العقد المجاورة المتاحة عبر طرق مفتوحة فقط."""
@@ -283,12 +270,7 @@ def evaluate_chase_state(
     exits: List[str],
     graph: Dict[str, List[Tuple[str, float, bool]]],
 ) -> float:
-    """
-    دالة التقييم لحالة المطاردة من منظور اللص (Maximizer):
-    - إذا أمسكت الشرطة باللص: -1000.0
-    - إذا وصل اللص لمخرج: +1000.0
-    - وإلا: نوازن بين بُعد اللص عن الشرطة، وقربه من أقرب مخرج، وعدد المخارج المفتوحة.
-    """
+    
     if thief_pos == police_pos:
         return -1000.0
     if thief_pos in exits:
@@ -312,11 +294,7 @@ def minimax_alpha_beta(
     is_thief_turn: bool,
     stats: Optional[Dict[str, int]] = None,
 ) -> Tuple[float, Optional[str]]:
-    """
-    تنفيذ Minimax مع Alpha-Beta Pruning بعمق يحدده المستخدم (depth).
-    - اللص (is_thief_turn=True): Maximizer
-    - الشرطة (is_thief_turn=False): Minimizer
-    """
+    
     if stats is None:
         stats = {"evaluated": 0, "pruned": 0}
     stats["evaluated"] += 1
