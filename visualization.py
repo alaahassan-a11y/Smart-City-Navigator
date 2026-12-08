@@ -12,25 +12,19 @@ def create_map(
     thief=None,
     exits=None
 ):
-    """
-    Draw Alexandria city network.
-
-    Supports:
-    - Normal route visualization.
-    - Police vs Thief game visualization.
-    """
+    
 
     fig, ax = plt.subplots(figsize=(14, 8))
 
-    # Dark map background
+   
     fig.patch.set_facecolor("#0F172A")
     ax.set_facecolor("#111C30")
 
-    # Default escape exits
+   
     if exits is None:
         exits = ["المنتزه", "أبيس", "قلعة قايتباي"]
 
-    # Draw all roads
+   
     for road in ROADS:
 
         u = road["u"]
@@ -63,7 +57,7 @@ def create_map(
                 zorder=2
             )
 
-    # Highlight selected route
+   
     if path and len(path) > 1:
 
         for i in range(len(path) - 1):
@@ -83,7 +77,7 @@ def create_map(
                 zorder=3
             )
 
-    # Draw escape exits
+   
     for exit_name in exits:
 
         if exit_name in LOCATIONS:
@@ -100,7 +94,7 @@ def create_map(
                 zorder=5
             )
 
-    # Draw normal locations
+    
     for name, (x, y) in LOCATIONS.items():
 
         if name in [police, thief]:
@@ -146,7 +140,7 @@ def create_map(
             zorder=6
         )
 
-    # Draw Police
+   
     if police in LOCATIONS:
 
         px, py = LOCATIONS[police]
@@ -174,7 +168,7 @@ def create_map(
             zorder=9
         )
 
-    # Draw Thief
+
     if thief in LOCATIONS:
 
         tx, ty = LOCATIONS[thief]
@@ -202,7 +196,7 @@ def create_map(
             zorder=9
         )
 
-    # Map title
+   
     if police is not None or thief is not None:
 
         title = "POLICE VS THIEF - ALEXANDRIA"
@@ -219,7 +213,7 @@ def create_map(
         pad=20
     )
 
-    # Legend
+   
     legend_items = []
 
     if police is not None:
