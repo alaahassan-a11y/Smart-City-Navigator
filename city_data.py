@@ -1,7 +1,6 @@
 import math
 from typing import Dict, List, Optional, Tuple
 
-# إحداثيات 22 معلماً في الإسكندرية للرسم التفاعلي على Canvas
 LOCATIONS: Dict[str, Tuple[int, int]] = {
     "قلعة قايتباي": (110, 140),
     "بحري": (150, 185),
@@ -27,7 +26,6 @@ LOCATIONS: Dict[str, Tuple[int, int]] = {
     "المنتزه": (730, 95),
 }
 
-# قائمة الطرق: (المعلم الأول u، المعلم الثاني v، المسافة بالكيلومتر cost، الحالة status: "open" أو "closed")
 ROADS: List[Dict] = [
     {"u": "قلعة قايتباي", "v": "بحري", "cost": 3.5, "status": "open"},
     {"u": "بحري", "v": "المنشية", "cost": 4.2, "status": "open"},
@@ -63,13 +61,11 @@ ROADS: List[Dict] = [
 
 
 def get_road_label(road: Dict) -> str:
-    """إرجاع وصف نصي للطريق لعرضه في قائمة الإغلاق/الفتح."""
     state_ar = "مفتوح" if road["status"] == "open" else "مغلق"
     return f"{road['u']} <-> {road['v']} ({road['cost']} km | {state_ar})"
 
 
 def toggle_road_status(u: str, v: str) -> Optional[str]:
-    """تبديل حالة الطريق بين open و closed في الاتجاهين."""
     for road in ROADS:
         if (road["u"] == u and road["v"] == v) or (road["u"] == v and road["v"] == u):
             road["status"] = "closed" if road["status"] == "open" else "open"
@@ -78,16 +74,11 @@ def toggle_road_status(u: str, v: str) -> Optional[str]:
 
 
 def reset_all_roads() -> None:
-    """إعادة فتح جميع الطرق."""
     for road in ROADS:
         road["status"] = "open"
 
 
 def build_graph(include_closed: bool = False) -> Dict[str, List[Tuple[str, float, bool]]]:
-    """
-    بناء شبكة الجيران لكل عقدة:
-    graph[node] = [(neighbor, cost_km, is_open), ...]
-    """
     graph: Dict[str, List[Tuple[str, float, bool]]] = {loc: [] for loc in LOCATIONS}
     for road in ROADS:
         u, v, cost, status = road["u"], road["v"], float(road["cost"]), road["status"]
@@ -99,7 +90,6 @@ def build_graph(include_closed: bool = False) -> Dict[str, List[Tuple[str, float
 
 
 def euclidean_pixel_distance(node_a: str, node_b: str) -> float:
-    """المسافة الإقليدية بالبكسل بين إحداثيي نقطتين على الخريطة."""
     x1, y1 = LOCATIONS[node_a]
     x2, y2 = LOCATIONS[node_b]
     return math.hypot(x2 - x1, y2 - y1)
