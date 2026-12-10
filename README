@@ -1,18 +1,28 @@
-🏙️ Smart City Navigator
-Smart City Navigator is an intelligent navigation and urban mobility platform designed to help citizens, commuters, and tourists navigate modern cities efficiently. By combining real-time data, smart routing algorithms, and interactive mapping, the application optimizes daily commutes, highlights key city landmarks, and promotes sustainable urban travel.
-🌟 Key Features
-Bullet 🗺️ Interactive City Map: High-performance, responsive map interface displaying streets, districts, transit hubs, and points of interest (POIs).
-Bullet 🧭 Smart Route Optimization: Calculates the fastest, shortest, or most eco-friendly routes between destinations while dynamically avoiding traffic bottlenecks.
-Bullet 🚦 Real-Time Traffic & Incident Alerts: Live updates on road closures, traffic congestion, accidents, and public transit delays.
-Bullet 🚌 Multimodal Transit Integration: Seamlessly combines walking, cycling, public buses, metro lines, and ride-sharing options in a single journey plan.
-Bullet 📍 Points of Interest (POI) Discovery: Search and filter nearby hospitals, restaurants, EV charging stations, parking lots, government buildings, and tourist attractions.
-Bullet ♿ Accessibility-First Navigation: Dedicated routing options for wheelchair users and individuals with mobility needs (step-free routes, ramp locations).
-Bullet 📊 Urban Analytics Dashboard (Admin/City View): Data visualization for traffic flow, peak commute hours, and popular city zones.
-🛠️ Tech Stack
-(Update or adjust the technologies below to match your exact implementation)
-Bullet Frontend: HTML5, CSS3, JavaScript / React.js / Flutter (Mobile/Web UI)
-Bullet Mapping & Geospatial APIs: Leaflet.js / Mapbox / Google Maps API / OpenStreetMap (OSM)
-Bullet Routing & Algorithms: Dijkstra’s Algorithm / A* Search / OSRM (Open Source Routing Machine)
-Bullet Backend: Node.js (Express) / Python (FastAPI / Flask)
-Bullet Database: PostgreSQL (with PostGIS) / MongoDB / Firebase
-Bullet Version Control: Git & GitHub
+Smart City Navigator — Alexandria Route Planning & AI Chase Simulation
+An interactive Streamlit application built around a road network graph of Alexandria, Egypt (22 landmarks and 30 bidirectional roads with distances in kilometers). It compares four pathfinding algorithms on the same start and goal points, supports dynamic road closures, and includes an adversarial Police vs. Thief chase mode powered by Minimax with Alpha-Beta Pruning.
+Features
+1. Multi-Algorithm Route Finder
+Bullet City Graph: 22 landmarks across Alexandria (e.g., قلعة قايتباي, بحري, محطة الرمل, محطة مصر, سموحة, سيدي جابر, ستانلي, المنتزه, أبيس) connected by weighted roads measured in km.
+Bullet Algorithms Compared on the Same Start & Goal:
+Bullet BFS (Breadth-First Search)
+Bullet UCS (Uniform-Cost Search)
+Bullet A* (A-Star Search using straight-line distance heuristic)
+Bullet Bidirectional Search
+Bullet Metrics Reported per Algorithm:
+Bullet Path cost (km)
+Bullet Number of expanded nodes
+Bullet Execution time (ms)
+Bullet Optimality notes & full route path
+Bullet Dynamic Road Management: Close or reopen any road (open / closed) and re-run searches to observe how blocked routes affect paths and costs.
+Bullet Map & Results Visualization: Compare all four algorithm routes together or focus on a specific algorithm with a structured results table and color-coded map paths.
+2. Police vs. Thief Chase Mode (Minimax + Alpha-Beta Pruning)
+Bullet Turn-Based Movement: The Thief tries to reach an escape exit (المنتزه, أبيس, or قلعة قايتباي), while the Police tries to intercept the thief one adjacent open-road node per turn.
+Bullet Configurable Search Depth: Adjust the AI search depth limit directly in the interface.
+Bullet Search Diagnostics: View evaluated states, pruned branches, evaluation scores, road distance gap (km), and turn history.
+Project Structure
+Bullet main.py (or app.py): Main Streamlit user interface, mode switcher, road controls, results table, and game loop.
+Bullet city_data.py: Alexandria landmark coordinates (LOCATIONS), weighted road definitions (ROADS), road toggle/reset helpers, graph builder, and distance utilities.
+Bullet algorithms.py: Implementations of bfs, ucs, astar, bidirectional_search, straight_line_heuristic_km, and compute_path_cost.
+Bullet alpha_beta.py: State evaluation (evaluate_state), move ordering, and minimax_alpha_beta with branch pruning statistics.
+Bullet game.py: PoliceVsThiefGame class managing turns, legal open-road moves, win/loss conditions, and move history.
+Bullet visualization.py: Matplotlib map renderer for road states, algorithm routes, landmarks, exits, police, and thief.
