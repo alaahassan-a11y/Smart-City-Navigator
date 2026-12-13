@@ -1,3 +1,4 @@
+"""Matplotlib map of roads, routes, police, thief and exits."""
 import matplotlib.pyplot as plt
 
 from city_data import LOCATIONS, ROADS
@@ -282,7 +283,7 @@ def create_map(
     if legend_items:
         ax.legend(
             handles=legend_items,
-            loc="upper right",
+            loc="lower right",
             facecolor="#1E293B",
             edgecolor="#334155",
             labelcolor="white",
