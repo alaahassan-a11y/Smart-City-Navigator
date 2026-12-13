@@ -1,3 +1,4 @@
+"""City graph: landmark coordinates, weighted roads and road open/close helpers."""
 import math
 from typing import Dict, List, Optional, Tuple
 
