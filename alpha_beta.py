@@ -1,3 +1,4 @@
+"""Minimax with Alpha-Beta Pruning, evaluation function and move ordering."""
 from typing import Dict, List, Optional, Tuple
 from city_data import euclidean_pixel_distance
 from algorithms import straight_line_heuristic_km
@@ -13,6 +14,7 @@ def evaluate_state(
     exits: List[str],
     graph: Dict[str, List[Tuple[str, float, bool]]],
 ) -> float:
+    """Score a position from the thief's point of view."""
     if thief_pos == police_pos:
         return -1000.0
     if thief_pos in exits:
@@ -61,6 +63,7 @@ def minimax_alpha_beta(
     stats: Optional[Dict[str, int]] = None,
 ) -> Tuple[float, Optional[str]]:
    
+    """Thief maximizes, police minimizes. Returns (score, best_move)."""
     if stats is None:
         stats = {"evaluated": 0, "pruned": 0}
     stats["evaluated"] += 1
