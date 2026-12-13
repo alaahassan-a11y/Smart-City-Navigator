@@ -1,28 +1,42 @@
-Smart City Navigator — Alexandria Route Planning & AI Chase Simulation
-An interactive Streamlit application built around a road network graph of Alexandria, Egypt (22 landmarks and 30 bidirectional roads with distances in kilometers). It compares four pathfinding algorithms on the same start and goal points, supports dynamic road closures, and includes an adversarial Police vs. Thief chase mode powered by Minimax with Alpha-Beta Pruning.
-Features
-1. Multi-Algorithm Route Finder
-Bullet City Graph: 22 landmarks across Alexandria (e.g., قلعة قايتباي, بحري, محطة الرمل, محطة مصر, سموحة, سيدي جابر, ستانلي, المنتزه, أبيس) connected by weighted roads measured in km.
-Bullet Algorithms Compared on the Same Start & Goal:
-Bullet BFS (Breadth-First Search)
-Bullet UCS (Uniform-Cost Search)
-Bullet A* (A-Star Search using straight-line distance heuristic)
-Bullet Bidirectional Search
-Bullet Metrics Reported per Algorithm:
-Bullet Path cost (km)
-Bullet Number of expanded nodes
-Bullet Execution time (ms)
-Bullet Optimality notes & full route path
-Bullet Dynamic Road Management: Close or reopen any road (open / closed) and re-run searches to observe how blocked routes affect paths and costs.
-Bullet Map & Results Visualization: Compare all four algorithm routes together or focus on a specific algorithm with a structured results table and color-coded map paths.
-2. Police vs. Thief Chase Mode (Minimax + Alpha-Beta Pruning)
-Bullet Turn-Based Movement: The Thief tries to reach an escape exit (المنتزه, أبيس, or قلعة قايتباي), while the Police tries to intercept the thief one adjacent open-road node per turn.
-Bullet Configurable Search Depth: Adjust the AI search depth limit directly in the interface.
-Bullet Search Diagnostics: View evaluated states, pruned branches, evaluation scores, road distance gap (km), and turn history.
-Project Structure
-Bullet main.py (or app.py): Main Streamlit user interface, mode switcher, road controls, results table, and game loop.
-Bullet city_data.py: Alexandria landmark coordinates (LOCATIONS), weighted road definitions (ROADS), road toggle/reset helpers, graph builder, and distance utilities.
-Bullet algorithms.py: Implementations of bfs, ucs, astar, bidirectional_search, straight_line_heuristic_km, and compute_path_cost.
-Bullet alpha_beta.py: State evaluation (evaluate_state), move ordering, and minimax_alpha_beta with branch pruning statistics.
-Bullet game.py: PoliceVsThiefGame class managing turns, legal open-road moves, win/loss conditions, and move history.
-Bullet visualization.py: Matplotlib map renderer for road states, algorithm routes, landmarks, exits, police, and thief.
+# Smart City Navigator
+
+Intelligent Systems Mini Project, Pharos University in Alexandria.
+**Idea 1: Smart City Navigator**
+
+## Team members
+
+| Name | ID |
+|---|---|
+| Ibrahim Hassan | 202501807 |
+| Habiba Magdy | 202505294 |
+| Hanan Omer | 202500986 |
+| Alaa Hassan | 202502347 |
+
+Doctor: Dr. Nehal. Teaching assistants: Eng. Abdelrahman Ahmed, Eng. Farah.
+
+## Install and run
+
+Requires Python 3.9 or newer.
+
+    pip install -r requirements.txt
+    streamlit run main.py
+
+## Features
+
+- Alexandria graph with 22 landmarks and 30 two-way roads (km).
+- BFS, UCS, A* and Bidirectional Search, written by the team (no search library).
+- Path cost, expanded nodes, run time and optimality for each algorithm.
+- Close or reopen any road and search again.
+- Police vs Thief chase using Minimax with Alpha-Beta Pruning, depth 1 to 6
+  (Human vs AI, or AI vs AI). The thief also wins after 30 moves without being caught.
+
+## Files
+
+| File | Content |
+|---|---|
+| main.py | Streamlit interface |
+| city_data.py | Landmarks, roads, graph builder |
+| algorithms.py | Search algorithms and heuristic |
+| alpha_beta.py | Minimax, Alpha-Beta, evaluation function |
+| game.py | Game rules and turns |
+| visualization.py | Map drawing |
