@@ -1,3 +1,4 @@
+"""Police vs Thief game state: turns, legal moves and win conditions."""
 from typing import Dict, List, Optional, Tuple
 from city_data import LOCATIONS, build_graph
 from algorithms import compute_path_cost, ucs
@@ -6,11 +7,15 @@ from alpha_beta import evaluate_state, get_open_neighbors, minimax_alpha_beta
 DEFAULT_EXITS: List[str] = ["المنتزه", "أبيس", "قلعة قايتباي"]
 
 
+# The thief wins by surviving this many moves (both players counted).
+MAX_TURNS = 30
+
+
 class PoliceVsThiefGame:
 
     def __init__(
         self,
-        thief_pos: str = "محطة مصر",
+        thief_pos: str = "الشاطبي",
         police_pos: str = "سيدي جابر",
         exits: Optional[List[str]] = None,
         is_thief_turn: bool = True,
@@ -30,7 +35,7 @@ class PoliceVsThiefGame:
     def _check_win_condition(self) -> Optional[str]:
         if self.police_pos == self.thief_pos:
             self.winner = "POLICE_WIN"
-        elif self.thief_pos in self.exits:
+        elif self.thief_pos in self.exits or self.turn_count >= MAX_TURNS:
             self.winner = "THIEF_WIN"
         else:
             self.winner = None
@@ -38,7 +43,7 @@ class PoliceVsThiefGame:
 
     def reset(
         self,
-        thief_pos: str = "محطة مصر",
+        thief_pos: str = "الشاطبي",
         police_pos: str = "سيدي جابر",
         is_thief_turn: bool = True,
     ) -> None:
@@ -166,7 +171,7 @@ class PoliceVsThiefGame:
 
 def run_chase_test(depth: int = 3, max_turns: int = 16) -> None:
     """اختبار التحقق من Minimax، Alpha-Beta Pruned، تبادل الأدوار، وشروط الفوز."""
-    game = PoliceVsThiefGame(thief_pos="محطة مصر", police_pos="سيدي جابر", is_thief_turn=True)
+    game = PoliceVsThiefGame(thief_pos="الشاطبي", police_pos="سيدي جابر", is_thief_turn=True)
     print(f"Start -> Thief: {game.thief_pos} | Police: {game.police_pos} | Depth: {depth}")
 
     for _ in range(max_turns):
