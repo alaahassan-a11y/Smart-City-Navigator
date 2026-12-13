@@ -1,3 +1,4 @@
+"""BFS, UCS, A* and Bidirectional Search written from scratch, plus the A* heuristic."""
 import heapq
 import time
 from collections import deque
@@ -31,6 +32,7 @@ def straight_line_heuristic_km(node: str, goal: str, scale_km_per_px: float = 0.
 
 
 def bfs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
+    """FIFO frontier: finds the route with the fewest roads."""
     start_t = time.perf_counter()
 
     if start == goal:
@@ -78,6 +80,7 @@ def bfs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) 
 
 
 def ucs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
+    """Priority queue ordered by g(n): always finds the shortest route in km."""
     start_t = time.perf_counter()
 
     pq: List[Tuple[float, str, List[str]]] = [(0.0, start, [start])]
@@ -120,6 +123,7 @@ def ucs(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) 
 
 
 def astar(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
+    """Priority queue ordered by f(n) = g(n) + h(n); h is the straight-line distance."""
     start_t = time.perf_counter()
 
     h_start = straight_line_heuristic_km(start, goal)
@@ -185,6 +189,7 @@ def _build_bidirectional_path(
 
 
 def bidirectional_search(graph: Dict[str, List[Tuple[str, float, bool]]], start: str, goal: str) -> Dict:
+    """Two alternating BFS frontiers; fast, but not guaranteed shortest in km."""
     start_t = time.perf_counter()
 
     if start == goal:
@@ -257,80 +262,3 @@ def run_all_algorithms(graph: Dict[str, List[Tuple[str, float, bool]]], start: s
         astar(graph, start, goal),
         bidirectional_search(graph, start, goal),
     ]
-
-
-def _open_neighbors(graph: Dict[str, List[Tuple[str, float, bool]]], node: str) -> List[str]:
-    """إرجاع العقد المجاورة المتاحة عبر طرق مفتوحة فقط."""
-    return [nbr for nbr, _, is_open in graph.get(node, []) if is_open]
-
-
-def evaluate_chase_state(
-    thief_pos: str,
-    police_pos: str,
-    exits: List[str],
-    graph: Dict[str, List[Tuple[str, float, bool]]],
-) -> float:
-    
-    if thief_pos == police_pos:
-        return -1000.0
-    if thief_pos in exits:
-        return 1000.0
-
-    dist_police_thief = euclidean_pixel_distance(police_pos, thief_pos)
-    min_dist_exit = min(euclidean_pixel_distance(thief_pos, ex) for ex in exits) if exits else 0.0
-    open_moves = len(_open_neighbors(graph, thief_pos))
-
-    return round(dist_police_thief - (0.8 * min_dist_exit) + (12.0 * open_moves), 2)
-
-
-def minimax_alpha_beta(
-    graph: Dict[str, List[Tuple[str, float, bool]]],
-    thief_pos: str,
-    police_pos: str,
-    exits: List[str],
-    depth: int,
-    alpha: float,
-    beta: float,
-    is_thief_turn: bool,
-    stats: Optional[Dict[str, int]] = None,
-) -> Tuple[float, Optional[str]]:
-    
-    if stats is None:
-        stats = {"evaluated": 0, "pruned": 0}
-    stats["evaluated"] += 1
-
-    if depth <= 0 or thief_pos == police_pos or thief_pos in exits:
-        return evaluate_chase_state(thief_pos, police_pos, exits, graph), None
-
-    if is_thief_turn:
-        max_val = float("-inf")
-        best_move: Optional[str] = None
-        moves = _open_neighbors(graph, thief_pos) or [thief_pos]
-
-        for move in moves:
-            val, _ = minimax_alpha_beta(graph, move, police_pos, exits, depth - 1, alpha, beta, False, stats)
-            if val > max_val:
-                max_val = val
-                best_move = move
-            alpha = max(alpha, val)
-            if beta <= alpha:
-                stats["pruned"] += 1
-                break
-        return max_val, best_move
-
-    else:
-        min_val = float("inf")
-        best_move = None
-        moves = _open_neighbors(graph, police_pos) or [police_pos]
-
-        for move in moves:
-            val, _ = minimax_alpha_beta(graph, thief_pos, move, exits, depth - 1, alpha, beta, True, stats)
-            if val < min_val:
-                min_val = val
-                best_move = move
-            beta = min(beta, val)
-            if beta <= alpha:
-                stats["pruned"] += 1
-                break
-            return min_val, best_move
-    
